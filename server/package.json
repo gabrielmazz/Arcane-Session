@@ -1,0 +1,16 @@
+{
+  "name": "legenda-pip-salas",
+  "version": "0.4.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test rooms.test.cjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

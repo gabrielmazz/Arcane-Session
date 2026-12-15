@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "Arcane Session",
+  "description": "Miniplayer com legendas, salas sincronizadas e avatares em pixel art.",
+  "version": "0.12.2",
+  "action": {"default_title":"Arcane Session — ativar nesta aba"},
+  "background": {
+    "service_worker": "party-worker.js"
+  },
+  "minimum_chrome_version": "116",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.youtube.com/*",
+        "https://*.primevideo.com/*",
+        "https://*.amazon.com/gp/video/*",
+        "https://*.amazon.com.br/gp/video/*",
+        "https://*.crunchyroll.com/*",
+        "https://*.netflix.com/*",
+        "https://*.hbomax.com/*",
+        "https://*.max.com/*",
+        "https://*.disneyplus.com/*"
+      ],
+      "js": [
+        "captions.js",
+        "snapshot.js",
+        "detailed-avatars.js",
+        "avatars.js",
+        "session-links.js",
+        "enhancements.js",
+        "drawer.js",
+        "lan-rooms.js",
+        "party.js",
+        "audio-boost.js",
+        "caption-style.js",
+        "player.js"
+      ],
+      "all_frames": false,
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "https://*.youtube.com/*",
+        "https://*.primevideo.com/*",
+        "https://*.amazon.com/*",
+        "https://*.amazon.com.br/*",
+        "https://*.crunchyroll.com/*",
+        "https://*.netflix.com/*",
+        "https://*.hbomax.com/*",
+        "https://*.max.com/*",
+        "https://*.disneyplus.com/*"
+      ],
+      "resources": [
+        "assets/LogoProjects.png"
+      ]
+    }
+  ]
+}
