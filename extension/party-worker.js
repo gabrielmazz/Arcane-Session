@@ -1,4 +1,5 @@
 'use strict';
+importScripts('updates.js');
 chrome.runtime.onConnect.addListener(port=>{
   if(port.name!=='legenda-pip-party' || !port.sender?.tab || port.sender.frameId!==0)return;
   let socket=null, timer=null;
@@ -55,10 +56,8 @@ chrome.action.onClicked.addListener(async tab=>{
       const files=chrome.runtime.getManifest().content_scripts[0].js;
       await chrome.scripting.executeScript({target,files});
     }
-    await chrome.action.setBadgeText({tabId:id,text:'ON'});
     await chrome.action.setTitle({tabId:id,title:'Arcane Session ativo nesta aba. Dê play e use o painel na página.'});
   }catch{
-    await chrome.action.setBadgeText({tabId:id,text:'!'}).catch(()=>{});
     await chrome.action.setTitle({tabId:id,title:'Não foi possível ativar o Arcane Session nesta aba.'}).catch(()=>{});
   }finally{activating.delete(id);}
 });

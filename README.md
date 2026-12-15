@@ -1,5 +1,13 @@
 # Arcane Session
 
+## Avisos de atualização
+
+A extensão consulta a última release estável do repositório público [Arcane Session](https://github.com/gabrielmazz/Arcane-Session/releases) ao iniciar e aproximadamente a cada seis horas. O painel mostra a versão instalada, tem o botão **Buscar atualização** e oferece **Ver release** se houver uma versão mais recente. O ícone da extensão sinaliza a novidade com **UP**. A consulta não usa conta nem token.
+
+Para publicar uma atualização, aumente a versão em `extension/manifest.json`, empacote a pasta `extension` em ZIP e publique uma **GitHub Release estável**, com a tag exatamente igual à versão com prefixo `v` (por exemplo, `v0.12.4`). Anexe o ZIP à release para facilitar a instalação. Um push sem release não gera aviso.
+
+Instalações feitas com **Carregar sem compactação** não se atualizam sozinhas. Quem receber o aviso deve extrair os arquivos no diretório da extensão, preservando o caminho, e clicar em **Recarregar** na página de extensões do navegador. A extensão não baixa nem executa código remoto.
+
 ## Barra compacta e janela proporcional (0.12.2)
 
 No miniplayer próprio, a barra cresce com a largura da janela. Em reprodução, ela recolhe ao ficar fora dos controles por um instante e some ao sair da janela. Para chamar os controles de volta, passe o mouse na parte inferior, clique no vídeo ou use Tab.
@@ -75,6 +83,14 @@ O botao Legenda PiP e o icone de pessoas abrem o drawer Player / Sala / Chat / P
 
 ## Arcane Session
 
+## Avisos de atualização
+
+A extensão consulta a última release estável do repositório público [Arcane Session](https://github.com/gabrielmazz/Arcane-Session/releases) ao iniciar e aproximadamente a cada seis horas. O painel mostra a versão instalada, tem o botão **Buscar atualização** e oferece **Ver release** se houver uma versão mais recente. O ícone da extensão sinaliza a novidade com **UP**. A consulta não usa conta nem token.
+
+Para publicar uma atualização, aumente a versão em `extension/manifest.json`, empacote a pasta `extension` em ZIP e publique uma **GitHub Release estável**, com a tag exatamente igual à versão com prefixo `v` (por exemplo, `v0.12.4`). Anexe o ZIP à release para facilitar a instalação. Um push sem release não gera aviso.
+
+Instalações feitas com **Carregar sem compactação** não se atualizam sozinhas. Quem receber o aviso deve extrair os arquivos no diretório da extensão, preservando o caminho, e clicar em **Recarregar** na página de extensões do navegador. A extensão não baixa nem executa código remoto.
+
 ## Barra compacta e janela proporcional (0.12.2)
 
 No miniplayer próprio, a barra cresce com a largura da janela. Em reprodução, ela recolhe ao ficar fora dos controles por um instante e some ao sair da janela. Para chamar os controles de volta, passe o mouse na parte inferior, clique no vídeo ou use Tab.
@@ -84,6 +100,14 @@ O ícone do retângulo com seta diagonal deixa o tamanho proporcional ligado por
 O projeto passa a usar o nome Arcane Session. O drawer tem somente o nome da extensao no topo e a LogoProjects no rodape. Grimoire Crew acrescenta oito avatares detalhados; a galeria tem 37. A pasta existente LegendaPiP e os perfis foram mantidos.
 
 ## Arcane Session
+
+## Avisos de atualização
+
+A extensão consulta a última release estável do repositório público [Arcane Session](https://github.com/gabrielmazz/Arcane-Session/releases) ao iniciar e aproximadamente a cada seis horas. O painel mostra a versão instalada, tem o botão **Buscar atualização** e oferece **Ver release** se houver uma versão mais recente. O ícone da extensão sinaliza a novidade com **UP**. A consulta não usa conta nem token.
+
+Para publicar uma atualização, aumente a versão em `extension/manifest.json`, empacote a pasta `extension` em ZIP e publique uma **GitHub Release estável**, com a tag exatamente igual à versão com prefixo `v` (por exemplo, `v0.12.4`). Anexe o ZIP à release para facilitar a instalação. Um push sem release não gera aviso.
+
+Instalações feitas com **Carregar sem compactação** não se atualizam sozinhas. Quem receber o aviso deve extrair os arquivos no diretório da extensão, preservando o caminho, e clicar em **Recarregar** na página de extensões do navegador. A extensão não baixa nem executa código remoto.
 
 ## Barra compacta e janela proporcional (0.12.2)
 
@@ -98,6 +122,14 @@ O ícone do retângulo com seta diagonal deixa o tamanho proporcional ligado por
 - Reinicie Iniciar-Salas.cmd e recarregue a extensao nos dois lados. Para teste em um PC, use anfitriao no miniplayer e convidado com drawer na pagina normal; para duas janelas flutuantes simultaneas, teste em dois PCs.
 ## Arcane Session
 
+## Avisos de atualização
+
+A extensão consulta a última release estável do repositório público [Arcane Session](https://github.com/gabrielmazz/Arcane-Session/releases) ao iniciar e aproximadamente a cada seis horas. O painel mostra a versão instalada, tem o botão **Buscar atualização** e oferece **Ver release** se houver uma versão mais recente. O ícone da extensão sinaliza a novidade com **UP**. A consulta não usa conta nem token.
+
+Para publicar uma atualização, aumente a versão em `extension/manifest.json`, empacote a pasta `extension` em ZIP e publique uma **GitHub Release estável**, com a tag exatamente igual à versão com prefixo `v` (por exemplo, `v0.12.4`). Anexe o ZIP à release para facilitar a instalação. Um push sem release não gera aviso.
+
+Instalações feitas com **Carregar sem compactação** não se atualizam sozinhas. Quem receber o aviso deve extrair os arquivos no diretório da extensão, preservando o caminho, e clicar em **Recarregar** na página de extensões do navegador. A extensão não baixa nem executa código remoto.
+
 ## Barra compacta e janela proporcional (0.12.2)
 
 No miniplayer próprio, a barra cresce com a largura da janela. Em reprodução, ela recolhe ao ficar fora dos controles por um instante e some ao sair da janela. Para chamar os controles de volta, passe o mouse na parte inferior, clique no vídeo ou use Tab.
@@ -107,6 +139,14 @@ O ícone do retângulo com seta diagonal deixa o tamanho proporcional ligado por
 - Sala local: conecte dois dispositivos a mesma rede, abra o mesmo titulo nos dois, e de play. O anfitriao gera um convite no painel Sala. O convidado cola esse convite em Tenho um convite local, copia a resposta e devolve ao anfitriao. O anfitriao cola a resposta e clica Conectar convidado. Cada pessoa usa o proprio video, sem retransmissao.
 - O modo direto usa WebRTC sem servidor de salas, STUN ou TURN. Compartilhe os codigos somente com o convidado: podem incluir dados tecnicos da rede local. Nao funciona garantidamente em redes separadas, Wi-Fi com isolamento ou redes que bloqueiam a conexao. Primeira versao para duas pessoas. Sala remota pelo servidor continua opcional.
 ## Arcane Session
+
+## Avisos de atualização
+
+A extensão consulta a última release estável do repositório público [Arcane Session](https://github.com/gabrielmazz/Arcane-Session/releases) ao iniciar e aproximadamente a cada seis horas. O painel mostra a versão instalada, tem o botão **Buscar atualização** e oferece **Ver release** se houver uma versão mais recente. O ícone da extensão sinaliza a novidade com **UP**. A consulta não usa conta nem token.
+
+Para publicar uma atualização, aumente a versão em `extension/manifest.json`, empacote a pasta `extension` em ZIP e publique uma **GitHub Release estável**, com a tag exatamente igual à versão com prefixo `v` (por exemplo, `v0.12.4`). Anexe o ZIP à release para facilitar a instalação. Um push sem release não gera aviso.
+
+Instalações feitas com **Carregar sem compactação** não se atualizam sozinhas. Quem receber o aviso deve extrair os arquivos no diretório da extensão, preservando o caminho, e clicar em **Recarregar** na página de extensões do navegador. A extensão não baixa nem executa código remoto.
 
 ## Barra compacta e janela proporcional (0.12.2)
 

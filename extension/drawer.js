@@ -10,6 +10,11 @@
 header{min-height:51px;display:flex;align-items:center;gap:9px;padding:7px 11px;border-bottom:1px solid var(--ink)}
 .signature{min-height:27px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:3px 8px}.mark{width:19px;height:22px;object-fit:contain}
 .brand{min-width:0;flex:1}
+.release-info{padding:5px 11px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;font-size:11px}
+.release-info p{margin:0;flex:1;min-width:110px}
+.release-info a{color:#51406a;font-weight:700;text-decoration:underline}
+.release-info[data-update=true]{background:#e4dbf0}
+.release-info button{padding:3px 5px;font-size:11px}
 .kicker,.meta,.tag{font:600 9px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--quiet)}
 h2{font-size:19px;line-height:1.1;letter-spacing:-.055em;margin:1px 0 0}
 nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}
@@ -104,6 +109,35 @@ summary:focus-visible{outline:2px solid #383975;outline-offset:2px}
     el('h2','Arcane Session',brand);
     const close=act('×',()=>show(false),top,'close');
     close.setAttribute('aria-label','Fechar painel');
+    const releaseInfo=el('section','',drawer,'release-info');
+    releaseInfo.setAttribute('aria-label','Atualizações da extensão');
+    const installed=chrome.runtime.getManifest().version;
+    const releaseStatus=el('p','Versão '+installed,releaseInfo);
+    releaseStatus.setAttribute('role','status');
+    const releaseLink=el('a','Ver release',releaseInfo);
+    releaseLink.target='_blank';releaseLink.rel='noopener noreferrer';releaseLink.hidden=true;
+    const releaseCheck=act('Buscar atualização',()=>refreshRelease(true),releaseInfo);
+    let checkingRelease=false;
+    async function refreshRelease(manual=false){
+      if(checkingRelease)return;
+      checkingRelease=true;releaseCheck.disabled=true;
+      if(manual)releaseStatus.textContent='Verificando…';
+      try{
+        const state=await chrome.runtime.sendMessage({type:'arcane:release-check',manual});
+        const release=state?.release;
+        releaseInfo.dataset.update=String(Boolean(release));
+        releaseLink.hidden=!release;
+        if(release)releaseLink.href=release.url;
+        else releaseLink.removeAttribute('href');
+        releaseStatus.textContent=release
+          ? 'Disponível: '+release.version+' · instalada: '+installed
+          : state?.status==='error' ? 'Versão '+installed+' · falha na consulta'
+          : state?.status==='none' ? 'Versão '+installed+' · sem release publicada'
+          : 'Versão '+installed+' · em dia';
+      }catch{
+        releaseStatus.textContent='Versão '+installed+' · não consegui verificar';
+      }finally{checkingRelease=false;releaseCheck.disabled=false;}
+    }
     const tabs=el('nav','',drawer);
     tabs.setAttribute('aria-label','Seções do painel');
     const feedback=el('p','',drawer,'status');feedback.setAttribute('role','status');feedback.hidden=true;
@@ -376,7 +410,7 @@ summary:focus-visible{outline:2px solid #383975;outline-offset:2px}
     function show(open) {
       drawer.dataset.open=String(open);drawer.inert=!open;
       button.setAttribute('aria-expanded',String(open));
-      if(open){localStatus='';if((api.get().room||api.get().inviteSeed)&&active==='player')select('room');render();close.focus({preventScroll:true});}
+      if(open){void refreshRelease();localStatus='';if((api.get().room||api.get().inviteSeed)&&active==='player')select('room');render();close.focus({preventScroll:true});}
       else if(drawer.contains(shadow.activeElement))button.focus({preventScroll:true});
     }
     button.setAttribute('aria-expanded','false');

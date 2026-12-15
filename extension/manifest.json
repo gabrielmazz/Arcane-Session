@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Arcane Session",
   "description": "Miniplayer com legendas, salas sincronizadas e avatares em pixel art.",
-  "version": "0.12.2",
+  "version": "0.12.3",
   "action": {"default_title":"Arcane Session — ativar nesta aba"},
   "background": {
     "service_worker": "party-worker.js"
@@ -39,7 +39,9 @@
       "run_at": "document_idle"
     }
   ],
+  "host_permissions": ["https://api.github.com/*"],
   "permissions": [
+    "alarms",
     "storage",
     "activeTab",
     "scripting"
