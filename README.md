@@ -16,12 +16,25 @@ O ícone do retângulo com seta diagonal deixa o tamanho proporcional ligado por
 
 Extensão Manifest V3 para testar uma janela de vídeo sempre visível, com as legendas do player. Roda localmente, sem dependências de compilação, sem servidor e sem enviar o texto das legendas. Os três adaptadores são heurísticos; a presença do adaptador não garante compatibilidade com qualquer título ou versão do site.
 
-## Instalar no Opera ou no Chrome
+## Compatibilidade de navegadores
 
-1. Abra `opera://extensions` (ou `chrome://extensions`; no Edge, `edge://extensions`).
-2. Ative o modo de desenvolvedor e escolha **Carregar sem compactação**. Selecione a pasta **extension**, que contém o `manifest.json`, não a pasta raiz.
-3. No YouTube, no Prime Video ou na Crunchyroll, atualize a página, dê play e ative as legendas do site. Sem entrar em tela cheia, clique em **Legendas PiP** no canto inferior direito da página. Não use o miniplayer nativo do Opera.
-4. Alterne para outro aplicativo. Confira se o vídeo continua, se o texto muda em sincronia e some entre falas, e se fechar a janela devolve o vídeo ao player.
+| Navegador | Como instalar | Miniplayer |
+| --- | --- | --- |
+| Chrome, Edge e outros Chromium com Document PiP | Carregue a pasta `extension` no gerenciador de extensões | Janela flutuante com os controles e as legendas do Arcane Session, quando o site permite |
+| Opera / Opera GX e outros Chromium sem Document PiP | Abra `opera://extensions`, ative o modo de desenvolvedor e carregue a pasta `extension` | **Miniplayer** abre o modo dentro da aba, com play/pausa e legendas. **Janela nativa** no menu rápido pede o PiP do navegador, quando disponível |
+| Firefox desktop | Rode `node scripts/build-firefox.cjs firefox-build` (o diretório precisa ser novo). Em `about:debugging#/runtime/this-firefox`, use **Carregar extensão temporária** e selecione `firefox-build/manifest.json`. Reinstale depois de reiniciar o Firefox | Modo dentro da aba; para flutuar sobre outras abas ou aplicativos, use o botão PiP do próprio Firefox |
+| Safari e navegadores móveis | Sem pacote ou validação nesta versão | Não suportados nesta entrega |
+
+No Firefox, confira em **Extensões → Arcane Session → Permissões** se o acesso aos sites desejados está habilitado. No vídeo, ative as legendas do site e use **Arcane Session → Miniplayer** ou passe o mouse sobre o botão da extensão para abrir o menu rápido. O modo dentro da aba não aparece sobre outras abas ou aplicativos. A janela nativa é do navegador: não recebe o chat, os controles nem as legendas personalizadas do Arcane Session. Quando o navegador não expõe um comando para abri-la, procure o botão de vídeo flutuante sobre o player. A extensão não força PiP quando o site o desativa e não contorna DRM.
+
+### Testes
+
+Rode `node --test tests/*.test.cjs`. Ao validar em um navegador novo, teste primeiro com um vídeo sem DRM e legendas habilitadas: abra o miniplayer, troque a legenda e feche para confirmar que o vídeo volta ao lugar original sem perder a posição. Teste os serviços de streaming individualmente.
+
+### Créditos
+
+Desenvolvido por Gabriel Mazzuco, com contribuições do OpenAI Codex.
+
 
 ## Como funciona
 

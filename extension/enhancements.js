@@ -13,7 +13,7 @@ function prefs(record){
   return out;
 }
 const keyFor=s=>'arcane.settings.'+(clean(s,50).replace(/[^a-z0-9-]/gi,'')||'generic');
-const storage=()=>globalThis.chrome?.storage?.local;
+const storage=()=>(globalThis.browser ?? globalThis.chrome)?.storage?.local;
 async function read(key){return (await storage()?.get(key))?.[key];}
 async function write(key,value){return storage()?.set({[key]:value});}
 async function loadPrefs(service){try{return prefs(await read(keyFor(service)));}catch{return {};}}

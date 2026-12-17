@@ -34,11 +34,16 @@
   start.textContent = 'Legendas PiP';
   start.hidden = true;
   launcher.append(start);
+  const notice = document.createElement('div');
+  notice.setAttribute('role','status');
+  notice.hidden = true;
+  notice.style.cssText = 'position:absolute;right:0;bottom:calc(100% + 8px);z-index:1;width:min(300px,calc(100vw - 28px));padding:8px 10px;border:1px solid #aaa29b;border-radius:3px;background:#e9e8e4;color:#171715;font:600 12px/1.4 system-ui;box-shadow:0 6px 22px #0006;pointer-events:none';
+  launcher.append(notice);
   const launchParty = document.createElement('button');
   launchParty.type = 'button';
   launchParty.style.cssText = 'font:600 12px system-ui;letter-spacing:.02em;color:#171715;background:#e9e8e4;border:1px solid #171715;border-radius:3px;padding:8px 11px;cursor:pointer;box-shadow:0 4px 16px #0005';
   launchParty.dataset.partyText='yes';
-  const sourceDrawer = globalThis.LegendaPiPParty.mount(document,findVideo,launchParty,{
+  const sourceDrawer = globalThis.LegendaPiPParty.mount(document,()=>session?.video??findVideo(),launchParty,{
     open:()=>start.click(),
     play:v=>{if(v){if(globalThis.LegendaPiPParty?.requestPlayback?.(v.paused?'play':'pause'))return;if(v.paused)v.play().catch(()=>notify('O player não iniciou a reprodução'));else v.pause();}}
   });
@@ -52,7 +57,23 @@
   quickOpen.type = 'button';
   quickOpen.textContent = 'Abrir miniplayer';
   quickOpen.addEventListener('click',()=>start.click());
-  quick.append(quickOpen);
+  const nativeOpen = document.createElement('button');
+  nativeOpen.type = 'button';
+  nativeOpen.textContent = 'Janela nativa';
+  nativeOpen.addEventListener('click',async () => {
+    const video = session?.video ?? findVideo();
+    if (!video) return;
+    if (video.disablePictureInPicture) { notify(pipDiagnosis(video)); return; }
+    try {
+      session?.popup.close();
+      if (await globalThis.ArcaneBrowserPlayer.openNative(document,video)) {
+        notify('Janela nativa: os controles e as legendas dependem do navegador.');
+      } else {
+        notify('Para ver fora da aba, use o botão de vídeo flutuante do seu navegador, se disponível.');
+      }
+    } catch (error) { notify(pipDiagnosis(video,error,'native')); }
+  });
+  quick.append(quickOpen,nativeOpen);
   const sourceChatButton=document.createElement('button');
   sourceChatButton.type='button';sourceChatButton.textContent='Chat';sourceChatButton.title='Abrir chat rápido';
   sourceChatButton.style.cssText=launchParty.style.cssText+';margin-left:5px';
@@ -80,18 +101,38 @@
   }
   setVisible(!!findVideo());
   function findVideo() {
-    return [...document.querySelectorAll('video')].map(video => {
-      const r = video.getBoundingClientRect();
-      return { video, score: r.width >= 120 && r.height >= 75 && (video.readyState || video.currentSrc || video.srcObject)
-        ? r.width * r.height * (video.paused ? 1 : 2) : 0 };
-    }).sort((a,b) => b.score-a.score).find(x => x.score > 0)?.video;
+    let best;
+    let bestScore=-1;
+    const fullscreen=document.fullscreenElement;
+    for(const video of document.querySelectorAll('video')){
+      const r=video.getBoundingClientRect();
+      const width=Math.min(r.right,window.innerWidth)-Math.max(r.left,0);
+      const height=Math.min(r.bottom,window.innerHeight)-Math.max(r.top,0);
+      if(width<120 || height<75 || !(video.readyState || video.currentSrc || video.srcObject))continue;
+      const style=window.getComputedStyle(video);
+      if(style.visibility!=='visible'||style.display==='none'||Number(style.opacity)===0)continue;
+      const usable=video.readyState>=2 && video.videoWidth>0 && video.videoHeight>0 && !video.ended && !video.error;
+      const score=width*height*(usable?4:0.25)*(fullscreen?.contains(video)?4:1)*(!video.paused && usable?2:1);
+      // A site's PiP opt-out is evaluated only after identifying the actual player.
+      if(score>bestScore){best=video;bestScore=score;}
+    }
+    return best;
+  }
+  function pipDiagnosis(video,error,mode) {
+    if(video?.disablePictureInPicture)return 'O player selecionado desativou a janela flutuante. Use o painel na aba. [PiP: player]';
+    if(error?.name==='NotAllowedError')return 'O navegador recusou a janela. Saia da tela cheia e clique em Abrir miniplayer. [PiP: permissão]';
+    if(error?.name==='SecurityError')return 'A página ou o navegador restringiu a janela flutuante. [PiP: restrito]';
+    if(error?.name==='InvalidStateError')return 'O vídeo ainda não está pronto para a janela. Dê play e tente de novo. [PiP: estado]';
+    return mode==='native'
+      ? 'O navegador não conseguiu abrir o miniplayer nativo. [PiP: nativo]'
+      : 'Não foi possível montar o miniplayer. O vídeo permanece na aba. [PiP: montagem]';
   }
   function notify(message) {
-    start.textContent = message;
+    notice.textContent = message;
+    notice.hidden = false;
     sourceDrawer.showNotice?.(message);
-    quickOpen.textContent = message;
     clearTimeout(notify.timer);
-    notify.timer = setTimeout(() => { start.textContent = 'Legendas PiP'; quickOpen.textContent = 'Abrir miniplayer'; }, 4200);
+    notify.timer = setTimeout(() => { notice.hidden = true; }, 7500);
   }
   function setVisible(visible) {
     launcherHost.style.display = visible ? 'block' : 'none';
@@ -101,7 +142,7 @@
       lastUrl = location.href;
       session?.popup.close();
     }
-    setVisible(!session && !opening && !!findVideo());
+    setVisible(!opening && (session ? !!session.video : !!findVideo()));
   }, 900);
   window.addEventListener('pagehide', () => session?.popup.close());
   start.addEventListener('click', async () => {
@@ -109,16 +150,33 @@
     const video = findVideo();
     if (!video) { notify('Dê play no vídeo primeiro'); return; }
     if(video.disablePictureInPicture){
-      notify('Este player não permite miniplayer. Use os controles na aba.');
+      notify(pipDiagnosis(video));
       return;
     }
+    function openInTab() {
+      try {
+        if (document.fullscreenElement) {
+          notify('Saia da tela cheia antes de abrir o miniplayer dentro da aba.');
+          return;
+        }
+        const popup = globalThis.ArcaneBrowserPlayer.openInTab({
+          doc:document,video,cc:cachedPrefs.cc??true,
+          readCaption:()=>api.collectDom(document,selectors,window)||api.collectNative(video),
+          paintCaption:caption=>captionStyle.apply(caption,appearance,cachedPrefs.large??false),
+          toggle:()=>{
+            const party=globalThis.LegendaPiPParty;
+            if(party?.requestPlayback?.(video.paused?'play':'pause')||party?.isGuest?.())return;
+            if(video.paused)video.play().catch(()=>notify('O player não iniciou a reprodução'));
+            else video.pause();
+          },
+          onClose:()=>{session=null;setVisible(!!findVideo());}
+        });
+        session={popup,video};
+        setVisible(true);
+      } catch (error) { notify(pipDiagnosis(video,error)); }
+    }
     if (!window.documentPictureInPicture?.requestWindow) {
-      if(document.pictureInPictureEnabled&&typeof video.requestPictureInPicture==='function'){
-        try{
-          await video.requestPictureInPicture();
-          notify('Modo nativo: sem as legendas personalizadas do Arcane Session.');
-        }catch{notify('O navegador ou o player não permitiu o miniplayer.');}
-      }else notify('Este navegador não disponibiliza miniplayer para este vídeo.');
+      openInTab();
       return;
     }
     opening = true;
@@ -170,7 +228,7 @@
       function recover() {
         restore();
         popup.close();
-        notify('O player interrompeu a reprodução. Vídeo devolvido.');
+        notify('A reprodução foi interrompida fora da aba. O vídeo foi devolvido ao player. [PiP: reprodução]');
       }
       popup.addEventListener('pagehide', restore, {once:true});
       d.title = 'Arcane Session';
@@ -668,11 +726,15 @@ body[data-bars=hidden] .controls :is(.controls-inner,.timeline,.volume-panel,.ra
       revealBars();
       setVisible(false);
     } catch (err) {
+      if (!popup && err?.name === 'NotSupportedError' && !video.disablePictureInPicture) {
+        openInTab();
+        return;
+      }
       restore();
       popup?.close();
       setVisible(true);
-      notify(err?.name === 'NotAllowedError' ? 'O navegador não permitiu abrir o miniplayer' : 'Este vídeo não abriu no miniplayer');
-      console.warn('[Arcane Session] Não foi possível abrir a janela:',err);
+      notify(pipDiagnosis(video,err));
+      console.warn('[Arcane Session] Falha de PiP:',err?.name??'Error');
     } finally { opening = false; }
   });
 })();

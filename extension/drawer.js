@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const webext = globalThis.browser ?? globalThis.chrome;
   const reactions={heart:['❤️','Amei'],laugh:['😂','Engraçado'],wow:['😮','Surpresa'],clap:['👏','Aplauso'],fire:['🔥','Muito bom']};
   const css=`
 :host{all:initial}
@@ -102,7 +103,7 @@ summary:focus-visible{outline:2px solid #383975;outline-offset:2px}
     const top=el('header','',drawer);
     const mark=doc.createElement('img');mark.className='mark';
     mark.alt='LogoProjects';
-    mark.src=chrome.runtime.getURL('assets/LogoProjects.png');
+    mark.src=webext.runtime.getURL('assets/LogoProjects.png');
     mark.addEventListener('error',()=>{mark.hidden=true;},{once:true});
     const brand=el('div','',top,'brand');
 
@@ -111,7 +112,7 @@ summary:focus-visible{outline:2px solid #383975;outline-offset:2px}
     close.setAttribute('aria-label','Fechar painel');
     const releaseInfo=el('section','',drawer,'release-info');
     releaseInfo.setAttribute('aria-label','Atualizações da extensão');
-    const installed=chrome.runtime.getManifest().version;
+    const installed=webext.runtime.getManifest().version;
     const releaseStatus=el('p','Versão '+installed,releaseInfo);
     releaseStatus.setAttribute('role','status');
     const releaseLink=el('a','Ver release',releaseInfo);
@@ -123,7 +124,7 @@ summary:focus-visible{outline:2px solid #383975;outline-offset:2px}
       checkingRelease=true;releaseCheck.disabled=true;
       if(manual)releaseStatus.textContent='Verificando…';
       try{
-        const state=await chrome.runtime.sendMessage({type:'arcane:release-check',manual});
+        const state=await webext.runtime.sendMessage({type:'arcane:release-check',manual});
         const release=state?.release;
         releaseInfo.dataset.update=String(Boolean(release));
         releaseLink.hidden=!release;

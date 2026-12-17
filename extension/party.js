@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const webext = globalThis.browser ?? globalThis.chrome;
   const views=new Set();
   let port=null, room=null, video=null, pending=null, timer=null, deadline=null;
   let history=[]; let status='', name='', code='', endpoint='ws://127.0.0.1:8787/salas', fingerprint='', initialKey='', nextSync=0;
@@ -97,7 +98,7 @@
     dropPort();
     if(deadline!==null)clearTimeout(deadline);
     try{
-      const p=chrome.runtime.connect({name:'legenda-pip-party'});
+      const p=webext.runtime.connect({name:'legenda-pip-party'});
       port=p;
       p.onMessage.addListener(msg=>{if(port===p)incoming(msg);});
       p.onDisconnect.addListener(()=>{if(port===p)transportLost();});
@@ -280,7 +281,7 @@
   async function updateProfile(label,avatar){
     await settingsReady;
     const record={name:String(label??'').trim().slice(0,28),avatar:globalThis.LegendaPiPAvatars.safe(avatar)};
-    await chrome.storage.local.set({'legendaPiP.profile':record});
+    await webext.storage.local.set({'legendaPiP.profile':record});
     ({name,avatar:savedAvatar}=record);
     if(room)send({type:'profile',name,avatar:savedAvatar});
     redraw();
@@ -289,18 +290,18 @@
     await settingsReady;
     const next=globalThis.ArcaneLinks.endpoint(value.trim());
     if(!next)throw new Error('Use um endereço wss:// com /salas no final.');
-    await chrome.storage.local.set({'arcane.relay':next});
+    await webext.storage.local.set({'arcane.relay':next});
     savedRelay=endpoint=next;
     redraw();
   }
-  const settingsReady=chrome.storage.local.get(['legendaPiP.profile','arcane.relay']).then(data=>{
+  const settingsReady=webext.storage.local.get(['legendaPiP.profile','arcane.relay']).then(data=>{
     const relay=globalThis.ArcaneLinks.endpoint(data['arcane.relay']);
     if(relay){savedRelay=relay;if(!inviteSeed)endpoint=relay;}
     const record=data['legendaPiP.profile'];
     if(!record){redraw();return;}
     name=typeof record.name==='string'?record.name.slice(0,28):'';
     savedAvatar=globalThis.LegendaPiPAvatars.safe(record.avatar);
-    if(savedAvatar!==record.avatar)chrome.storage.local.set({'legendaPiP.profile':{name,avatar:savedAvatar}}).catch(()=>{});
+    if(savedAvatar!==record.avatar)webext.storage.local.set({'legendaPiP.profile':{name,avatar:savedAvatar}}).catch(()=>{});
     redraw();
   }).catch(()=>{});
   function mount(doc,getVideo,button,actions) {
