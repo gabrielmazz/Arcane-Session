@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const webext = globalThis.browser ?? globalThis.chrome;
   const repo = 'gabrielmazz/Arcane-Session';
   const api = 'https://api.github.com/repos/' + repo + '/releases/latest';
   const key = 'arcane.releaseCheck';
@@ -39,38 +40,38 @@
     if(release.draft!==false || release.prerelease!==false || !parseTag(release.tag_name)) throw new Error('Invalid release');
     return {tag:release.tag_name,status:'ok'};
   }
-  function install(chrome, fetcher=globalThis.fetch, now=Date.now) {
-    const installed=chrome.runtime.getManifest().version;
+  function install(webext, fetcher=globalThis.fetch, now=Date.now) {
+    const installed=webext.runtime.getManifest().version;
     let inFlight=null;
     const quiet=(job)=>Promise.resolve(job).catch(()=>{});
     function check(manual=false){
       if(inFlight) return inFlight;
       inFlight=(async()=>{
-        let cached=(await chrome.storage.local.get(key))[key];
+        let cached=(await webext.storage.local.get(key))[key];
         const stamp=now();
         const lifespan=manual ? cooldown : cached?.status==='error' ? cooldown*15 : period;
         const elapsed=stamp-(cached?.attemptedAt??0);
         if(!cached || elapsed>=lifespan || elapsed<0){
           try{cached={...await fetchRelease(fetcher),attemptedAt:stamp};}
           catch{cached={tag:cached?.tag??null,status:'error',attemptedAt:stamp};}
-          await chrome.storage.local.set({[key]:cached});
+          await webext.storage.local.set({[key]:cached});
         }
         const state=formatState(cached,installed);
-        await quiet(chrome.action.setBadgeBackgroundColor({color:'#6b5084'}));
-        await quiet(chrome.action.setBadgeText({text:state.release?'UP':''}));
+        await quiet(webext.action.setBadgeBackgroundColor({color:'#6b5084'}));
+        await quiet(webext.action.setBadgeText({text:state.release?'UP':''}));
         return state;
       })().finally(()=>{inFlight=null;});
       return inFlight;
     }
     async function start(){
-      if(!await chrome.alarms.get(alarm)) await chrome.alarms.create(alarm,{periodInMinutes:360});
+      if(!await webext.alarms.get(alarm)) await webext.alarms.create(alarm,{periodInMinutes:360});
       await check();
     }
-    chrome.runtime.onStartup.addListener(()=>{quiet(start());});
-    chrome.runtime.onInstalled.addListener(()=>{quiet(start());});
-    chrome.alarms.onAlarm.addListener(a=>{if(a.name===alarm)quiet(start());});
-    chrome.runtime.onMessage.addListener((message,sender,respond)=>{
-      if(sender.id!==chrome.runtime.id || message?.type!=='arcane:release-check') return;
+    webext.runtime.onStartup.addListener(()=>{quiet(start());});
+    webext.runtime.onInstalled.addListener(()=>{quiet(start());});
+    webext.alarms.onAlarm.addListener(a=>{if(a.name===alarm)quiet(start());});
+    webext.runtime.onMessage.addListener((message,sender,respond)=>{
+      if(sender.id!==webext.runtime.id || message?.type!=='arcane:release-check') return;
       check(message.manual===true).then(respond,()=>respond({installed,release:null,status:'error'}));
       return true;
     });
@@ -78,5 +79,5 @@
   }
 
   if(typeof module!=='undefined' && module.exports) module.exports={parseTag,newer,formatState,fetchRelease,install};
-  else install(chrome);
+  else install(webext);
 })();

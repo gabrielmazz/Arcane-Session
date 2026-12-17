@@ -1,6 +1,7 @@
 'use strict';
-importScripts('updates.js');
-chrome.runtime.onConnect.addListener(port=>{
+const webext = globalThis.browser ?? globalThis.chrome;
+if (typeof importScripts === 'function') importScripts('updates.js');
+webext.runtime.onConnect.addListener(port=>{
   if(port.name!=='legenda-pip-party' || !port.sender?.tab || port.sender.frameId!==0)return;
   let socket=null, timer=null;
   function report(msg){try{port.postMessage(msg);}catch{}}
@@ -44,20 +45,20 @@ chrome.runtime.onConnect.addListener(port=>{
 });
 
 const activating=new Set();
-chrome.action.onClicked.addListener(async tab=>{
+webext.action.onClicked.addListener(async tab=>{
   const id=tab.id;
   if(!Number.isInteger(id)||activating.has(id))return;
   activating.add(id);
   try{
     if(!/^https?:\/\//.test(tab.url??''))return;
     const target={tabId:id};
-    const [{result:mounted}]=await chrome.scripting.executeScript({target,func:()=>Boolean(globalThis.ArcanePlayerMounted)});
+    const [{result:mounted}]=await webext.scripting.executeScript({target,func:()=>Boolean(globalThis.ArcanePlayerMounted)});
     if(!mounted){
-      const files=chrome.runtime.getManifest().content_scripts[0].js;
-      await chrome.scripting.executeScript({target,files});
+      const files=webext.runtime.getManifest().content_scripts[0].js;
+      await webext.scripting.executeScript({target,files});
     }
-    await chrome.action.setTitle({tabId:id,title:'Arcane Session ativo nesta aba. Dê play e use o painel na página.'});
+    await webext.action.setTitle({tabId:id,title:'Arcane Session ativo nesta aba. Dê play e use o painel na página.'});
   }catch{
-    await chrome.action.setTitle({tabId:id,title:'Não foi possível ativar o Arcane Session nesta aba.'}).catch(()=>{});
+    await webext.action.setTitle({tabId:id,title:'Não foi possível ativar o Arcane Session nesta aba.'}).catch(()=>{});
   }finally{activating.delete(id);}
 });

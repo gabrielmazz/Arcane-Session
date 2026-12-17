@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const webext = globalThis.browser ?? globalThis.chrome;
   const fonts={system:'system-ui,sans-serif',serif:'Georgia,serif',mono:'Consolas,monospace'};
   const defaults={scale:1,ink:'#ffffff',bg:'#000000',opacity:.72,font:'system',shadow:true};
   const number=(x,min,max,fallback)=>Number.isFinite(x)?Math.min(max,Math.max(min,x)):fallback;
@@ -10,8 +11,8 @@
       opacity:number(x.opacity,0,1,defaults.opacity),font:Object.hasOwn(fonts,x.font)?x.font:defaults.font,shadow:typeof x.shadow==='boolean'?x.shadow:true};
   }
   const key=service=>'arcane.caption.'+String(service??'generic').replace(/[^a-z0-9-]/gi,'').slice(0,32);
-  async function load(service){try{return normalize((await chrome.storage.local.get(key(service)))?.[key(service)]);}catch{return normalize();}}
-  async function save(service,input){await chrome.storage.local.set({[key(service)]:normalize(input)});}
+  async function load(service){try{return normalize((await webext.storage.local.get(key(service)))?.[key(service)]);}catch{return normalize();}}
+  async function save(service,input){await webext.storage.local.set({[key(service)]:normalize(input)});}
   function apply(caption,input,large){
     const s=normalize(input);
     const values=(large?[18,6.5,48]:[14,5,40]).map(x=>Math.round(x*s.scale*100)/100);

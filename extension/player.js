@@ -43,7 +43,7 @@
   launchParty.type = 'button';
   launchParty.style.cssText = 'font:600 12px system-ui;letter-spacing:.02em;color:#171715;background:#e9e8e4;border:1px solid #171715;border-radius:3px;padding:8px 11px;cursor:pointer;box-shadow:0 4px 16px #0005';
   launchParty.dataset.partyText='yes';
-  const sourceDrawer = globalThis.LegendaPiPParty.mount(document,findVideo,launchParty,{
+  const sourceDrawer = globalThis.LegendaPiPParty.mount(document,()=>session?.video??findVideo(),launchParty,{
     open:()=>start.click(),
     play:v=>{if(v){if(globalThis.LegendaPiPParty?.requestPlayback?.(v.paused?'play':'pause'))return;if(v.paused)v.play().catch(()=>notify('O player não iniciou a reprodução'));else v.pause();}}
   });
@@ -57,7 +57,23 @@
   quickOpen.type = 'button';
   quickOpen.textContent = 'Abrir miniplayer';
   quickOpen.addEventListener('click',()=>start.click());
-  quick.append(quickOpen);
+  const nativeOpen = document.createElement('button');
+  nativeOpen.type = 'button';
+  nativeOpen.textContent = 'Janela nativa';
+  nativeOpen.addEventListener('click',async () => {
+    const video = session?.video ?? findVideo();
+    if (!video) return;
+    if (video.disablePictureInPicture) { notify(pipDiagnosis(video)); return; }
+    try {
+      session?.popup.close();
+      if (await globalThis.ArcaneBrowserPlayer.openNative(document,video)) {
+        notify('Janela nativa: os controles e as legendas dependem do navegador.');
+      } else {
+        notify('Para ver fora da aba, use o botão de vídeo flutuante do seu navegador, se disponível.');
+      }
+    } catch (error) { notify(pipDiagnosis(video,error,'native')); }
+  });
+  quick.append(quickOpen,nativeOpen);
   const sourceChatButton=document.createElement('button');
   sourceChatButton.type='button';sourceChatButton.textContent='Chat';sourceChatButton.title='Abrir chat rápido';
   sourceChatButton.style.cssText=launchParty.style.cssText+';margin-left:5px';
@@ -126,7 +142,7 @@
       lastUrl = location.href;
       session?.popup.close();
     }
-    setVisible(!session && !opening && !!findVideo());
+    setVisible(!opening && (session ? !!session.video : !!findVideo()));
   }, 900);
   window.addEventListener('pagehide', () => session?.popup.close());
   start.addEventListener('click', async () => {
@@ -137,13 +153,30 @@
       notify(pipDiagnosis(video));
       return;
     }
+    function openInTab() {
+      try {
+        if (document.fullscreenElement) {
+          notify('Saia da tela cheia antes de abrir o miniplayer dentro da aba.');
+          return;
+        }
+        const popup = globalThis.ArcaneBrowserPlayer.openInTab({
+          doc:document,video,cc:cachedPrefs.cc??true,
+          readCaption:()=>api.collectDom(document,selectors,window)||api.collectNative(video),
+          paintCaption:caption=>captionStyle.apply(caption,appearance,cachedPrefs.large??false),
+          toggle:()=>{
+            const party=globalThis.LegendaPiPParty;
+            if(party?.requestPlayback?.(video.paused?'play':'pause')||party?.isGuest?.())return;
+            if(video.paused)video.play().catch(()=>notify('O player não iniciou a reprodução'));
+            else video.pause();
+          },
+          onClose:()=>{session=null;setVisible(!!findVideo());}
+        });
+        session={popup,video};
+        setVisible(true);
+      } catch (error) { notify(pipDiagnosis(video,error)); }
+    }
     if (!window.documentPictureInPicture?.requestWindow) {
-      if(document.pictureInPictureEnabled&&typeof video.requestPictureInPicture==='function'){
-        try{
-          await video.requestPictureInPicture();
-          notify('Modo nativo: sem as legendas personalizadas do Arcane Session.');
-        }catch(error){notify(pipDiagnosis(video,error,'native'));}
-      }else notify('Este navegador não ofereceu miniplayer para este vídeo. [PiP: indisponível]');
+      openInTab();
       return;
     }
     opening = true;
@@ -693,6 +726,10 @@ body[data-bars=hidden] .controls :is(.controls-inner,.timeline,.volume-panel,.ra
       revealBars();
       setVisible(false);
     } catch (err) {
+      if (!popup && err?.name === 'NotSupportedError' && !video.disablePictureInPicture) {
+        openInTab();
+        return;
+      }
       restore();
       popup?.close();
       setVisible(true);
